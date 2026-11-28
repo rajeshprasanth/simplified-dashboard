@@ -22,9 +22,10 @@
             <tr>
                 <td class="text-start">{{ resource.name }}</td>
                 <td>
-                    <a href="{{ resource.link1 }}">Link 1</a> |
-                    <a href="{{ resource.link2 }}">Link 2</a> |
-                    <a href="{{ resource.link3 }}">Link 3</a>
+                    {% set separator = joiner(' | ') %}
+                    {% if resource.link1 %}{{ separator() }}<a href="{{ resource.link1 }}">Link 1</a>{% endif %}
+                    {% if resource.link2 %}{{ separator() }}<a href="{{ resource.link2 }}">Link 2</a>{% endif %}
+                    {% if resource.link3 %}{{ separator() }}<a href="{{ resource.link3 }}">Link 3</a>{% endif %}
                 </td>
             </tr>
             {% endfor %}

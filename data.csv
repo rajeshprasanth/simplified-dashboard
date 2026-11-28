@@ -1,3 +1,17 @@
-Resource Name,Link 1,Link 2,Link 3
-Grafana,https://grafanaprod.internal.das,https://plpmon002.internal.das:600,https://10.0.0.90:600
-Prometheus,https://prometheus.internal.das,https://plpmon003.internal.das:9090,https://10.0.0.91:9090
+Resource Name,Link 1,Link 2,Link 3,Icon URL
+Grafana,https://grafanaprod.internal.das,https://plpmon002.internal.das:600,https://10.0.0.90:600,https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@main/png/grafana.png
+Prometheus,https://prometheus.internal.das,https://plpmon003.internal.das:9090,https://10.0.0.91:9090,https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@main/png/prometheus.png
+Loki,https://loki.internal.das,https://plpmon004.internal.das:3100,https://10.0.0.92:3100,https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@main/png/loki.png
+Alertmanager,https://alertmanager.internal.das,https://plpmon004.internal.das:9093,https://10.0.0.92:9093,https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@main/png/alertmanager.png
+Tempo,https://tempo.internal.das,https://plpmon005.internal.das:3200,https://10.0.0.93:3200,https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@main/png/tempo.png
+Portainer,https://portainer.internal.das,https://plpmon010.internal.das:9443,https://10.0.0.100:9443,https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@main/png/portainer.png
+Proxmox VE,https://proxmox.internal.das,https://plpmon011.internal.das:8006,https://10.0.0.101:8006,https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@main/png/proxmox.png
+TrueNAS,https://truenas.internal.das,https://plpmon012.internal.das,https://10.0.0.102,https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@main/png/truenas.png
+Home Assistant,http://homeassistant.internal.das,http://plpmon013.internal.das:8123,http://10.0.0.103:8123,https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@main/png/home-assistant.png
+Pi-hole,http://pihole.internal.das/admin,http://plpmon014.internal.das/admin,http://10.0.0.104/admin,https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@main/png/pi-hole.png
+Vaultwarden,https://vaultwarden.internal.das,https://plpmon015.internal.das,https://10.0.0.105,https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@main/png/vaultwarden.png
+Jellyfin,http://jellyfin.internal.das,http://plpmon016.internal.das:8096,http://10.0.0.106:8096,https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@main/png/jellyfin.png
+Nextcloud,https://nextcloud.internal.das,https://plpmon017.internal.das,https://10.0.0.107,https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@main/png/nextcloud.png
+Uptime Kuma,http://uptime.internal.das,http://plpmon018.internal.das:3001,http://10.0.0.108:3001,https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@main/png/uptime-kuma.png
+Traefik Dashboard,https://traefik.internal.das,https://plpmon019.internal.das:8080,https://10.0.0.109:8080,https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@main/png/traefik.png
+Kubernetes Dashboard,https://kubernetes.internal.das,https://plpmon020.internal.das:6443,https://10.0.0.110:6443,https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@main/png/kubernetes.png

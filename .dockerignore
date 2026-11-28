@@ -1,0 +1,9 @@
+.git
+.github
+__pycache__/
+*.py[cod]
+tests/
+*.md
+LICENSE
+docker-compose*.yml
+build_and_push.sh

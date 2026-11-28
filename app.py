@@ -1,27 +1,147 @@
-from flask import Flask, render_template
+"""Simplified Home Lab Dashboard.
+
+Resources are loaded from a CSV file next to this script (or from the path
+given by the DASHBOARD_DATA_FILE environment variable) and rendered with
+Bootstrap.
+"""
+
 import csv
+import logging
 import os
+from datetime import datetime
+from pathlib import Path
+from urllib.parse import urlparse
+
+from flask import Flask, render_template
 
 app = Flask(__name__)
 
-def load_data():
-    data = []
-    with open('data.csv', newline='') as csvfile:
-        reader = csv.reader(csvfile)
-        next(reader)  # Skip header
-        for row in reader:
-            data.append({
-                'name': row[0],
-                'link1': row[1],
-                'link2': row[2],
-                'link3': row[3]
-            })
-    return data
+BASE_DIR = Path(__file__).resolve().parent
+DATA_FILE = Path(os.environ.get("DASHBOARD_DATA_FILE", BASE_DIR / "data.csv")).expanduser()
+if not DATA_FILE.is_absolute():
+    DATA_FILE = (BASE_DIR / DATA_FILE).resolve()
 
-@app.route('/')
+logger = logging.getLogger(__name__)
+
+# Prevent a crafted CSV entry from turning a dashboard link into script execution.
+ALLOWED_URL_SCHEMES = {"http", "https"}
+
+
+def safe_link(url):
+    """Return the URL only when it uses a scheme that is safe to link to."""
+    if not url:
+        return ""
+    if urlparse(url).scheme.lower() in ALLOWED_URL_SCHEMES:
+        return url
+    logger.warning("Ignoring unsupported link scheme in data file: %s", url)
+    return ""
+
+
+COLUMN_NAMES = {
+    "name": ("resource name", "name"),
+    "link1": ("link 1", "link1"),
+    "link2": ("link 2", "link2"),
+    "link3": ("link 3", "link3"),
+    "icon": ("icon url", "icon link", "icon", "logo url", "logo"),
+}
+
+
+def column_indexes(header):
+    """Map CSV columns by header name, falling back to the original layout."""
+    normalized = [cell.strip().lower() for cell in header]
+    indexes = {}
+    for key, aliases in COLUMN_NAMES.items():
+        indexes[key] = next(
+            (normalized.index(alias) for alias in aliases if alias in normalized), None
+        )
+
+    # Legacy files have four columns with no header labels to look up.
+    for key, default in (("name", 0), ("link1", 1), ("link2", 2), ("link3", 3)):
+        if indexes[key] is None:
+            indexes[key] = default
+    if indexes["icon"] is None and len(header) >= 5:
+        indexes["icon"] = 4  # Optional fifth column.
+
+    return indexes
+
+
+def load_data(path=None):
+    """Read resources from the CSV file.
+
+    Missing files, empty files and incomplete rows are handled gracefully so
+    that one bad entry cannot take down the whole dashboard. The optional
+    fifth column (or a column named "Icon URL") supplies a service icon.
+    """
+    csv_path = Path(path) if path is not None else DATA_FILE
+    resources = []
+
+    try:
+        with csv_path.open(newline="", encoding="utf-8-sig") as csvfile:
+            reader = csv.reader(csvfile)
+            header = next(reader, None)  # An empty file is not an error.
+            if header is None:
+                return resources
+
+            indexes = column_indexes(header)
+
+            def cell(row, key):
+                index = indexes.get(key)
+                return row[index].strip() if index is not None and index < len(row) else ""
+
+            for row_number, row in enumerate(reader, start=2):
+                if not row or not any(entry.strip() for entry in row):
+                    continue  # Ignore blank lines.
+
+                name = cell(row, "name")
+                if not name:
+                    logger.warning("Skipping row %d: missing resource name", row_number)
+                    continue
+
+                resources.append(
+                    {
+                        "name": name,
+                        "link1": safe_link(cell(row, "link1")),
+                        "link2": safe_link(cell(row, "link2")),
+                        "link3": safe_link(cell(row, "link3")),
+                        "icon": safe_link(cell(row, "icon")),
+                    }
+                )
+    except FileNotFoundError:
+        logger.error("Data file not found: %s", csv_path)
+    except (OSError, UnicodeError, csv.Error) as exc:
+        logger.error("Could not read data file %s: %s", csv_path, exc)
+
+    return resources
+
+
+@app.route("/")
 def index():
-    resources = load_data()
-    return render_template('index.html', resources=resources)
+    return render_template("index.html", resources=load_data())
 
-if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+
+@app.route("/dashboard")
+def dashboard():
+    resources = load_data()
+    try:
+        updated_at = datetime.fromtimestamp(DATA_FILE.stat().st_mtime).strftime("%d %b %Y, %H:%M")
+    except OSError:
+        updated_at = "unavailable"
+    total_links = sum(
+        1
+        for resource in resources
+        for key in ("link1", "link2", "link3")
+        if resource[key]
+    )
+    return render_template(
+        "dashboard.html",
+        resources=resources,
+        updated_at=updated_at,
+        total_links=total_links,
+    )
+
+
+if __name__ == "__main__":
+    debug = os.environ.get("FLASK_DEBUG", "").strip().lower() in {"1", "true", "yes", "on"}
+    host = os.environ.get("FLASK_HOST", "0.0.0.0")
+    port = int(os.environ.get("FLASK_PORT", "5000"))
+    app.run(host=host, port=port, debug=debug)

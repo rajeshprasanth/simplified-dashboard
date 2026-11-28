@@ -1,10 +1,8 @@
-version: "3.8"
-
 services:
   app:
     image: rajeshprasanth/simplified-dashboard:latest
     ports:
       - "5000:5000"
     volumes:
-      - ./data.csv:/app/data.csv
+      - ./data.csv:/app/data.csv:ro
     restart: unless-stopped
