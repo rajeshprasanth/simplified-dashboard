@@ -8,11 +8,12 @@ Bootstrap.
 import csv
 import logging
 import os
+import re
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlparse
 
-from flask import Flask, render_template
+from flask import Flask, redirect, render_template, url_for
 
 app = Flask(__name__)
 
@@ -25,6 +26,7 @@ logger = logging.getLogger(__name__)
 
 # Prevent a crafted CSV entry from turning a dashboard link into script execution.
 ALLOWED_URL_SCHEMES = {"http", "https"}
+LOCAL_ICON_PREFIX = "/static/icons/"
 
 
 def safe_link(url):
@@ -35,6 +37,42 @@ def safe_link(url):
         return url
     logger.warning("Ignoring unsupported link scheme in data file: %s", url)
     return ""
+
+
+def safe_icon(value):
+    """Return a safe icon reference.
+
+    Allows http(s) URLs and local icon files shipped in static/icons/.
+    Bare filenames (for example "grafana.png") are resolved to /static/icons/.
+    """
+    if not value:
+        return ""
+    if urlparse(value).scheme.lower() in ALLOWED_URL_SCHEMES:
+        return value
+
+    # Allow local static icon paths or bare filenames for offline use.
+    if value.startswith(LOCAL_ICON_PREFIX):
+        filename = value[len(LOCAL_ICON_PREFIX):]
+    elif "/" not in value and "\\" not in value:
+        filename = value
+    else:
+        logger.warning("Ignoring unsupported icon path in data file: %s", value)
+        return ""
+
+    if not filename or filename in {".", ".."}:
+        logger.warning("Ignoring unsupported icon path in data file: %s", value)
+        return ""
+    if Path(filename).name != filename:
+        logger.warning("Ignoring unsupported icon path in data file: %s", value)
+        return ""
+    if not re.fullmatch(r"[A-Za-z0-9._-]+\.(?:png|svg|webp|jpg|jpeg|gif)", filename):
+        logger.warning("Ignoring unsupported icon path in data file: %s", value)
+        return ""
+
+    icon_path = BASE_DIR / "static" / "icons" / filename
+    if not icon_path.is_file():
+        logger.warning("Icon file not found: %s", icon_path)
+    return LOCAL_ICON_PREFIX + filename
 
 
 COLUMN_NAMES = {
@@ -103,7 +141,7 @@ def load_data(path=None):
                         "link1": safe_link(cell(row, "link1")),
                         "link2": safe_link(cell(row, "link2")),
                         "link3": safe_link(cell(row, "link3")),
-                        "icon": safe_link(cell(row, "icon")),
+                        "icon": safe_icon(cell(row, "icon")),
                     }
                 )
     except FileNotFoundError:
@@ -116,6 +154,11 @@ def load_data(path=None):
 
 @app.route("/")
 def index():
+    return redirect(url_for("dashboard"))
+
+
+@app.route("/classic")
+def classic():
     return render_template("index.html", resources=load_data())
 
 

@@ -97,7 +97,7 @@
                 </div>
             </div>
             <div class="topbar-actions">
-                <a class="btn btn-outline-secondary btn-sm action-btn" href="{{ url_for('index') }}">
+                <a class="btn btn-outline-secondary btn-sm action-btn" href="{{ url_for('classic') }}">
                     <svg class="icon"><use href="#icon-list"></use></svg> Classic view
                 </a>
                 <button type="button" class="btn btn-outline-secondary btn-sm action-btn" id="themeToggle" aria-pressed="false">
@@ -223,7 +223,7 @@
         </main>
 
         <footer class="dashboard-footer">
-            Links are loaded from <code>data.csv</code> on every refresh. The <a href="{{ url_for('index') }}">classic view</a> is still available.
+            Links are loaded from <code>data.csv</code> on every refresh. The <a href="{{ url_for('classic') }}">classic view</a> is still available.
         </footer>
     </div>
 

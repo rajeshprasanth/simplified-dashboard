@@ -93,16 +93,22 @@ class LoadDataTests(unittest.TestCase):
         )
         self.assertEqual(dashboard.load_data(path)[0]["icon"], "")
 
-    def test_index_renders_resources(self):
+    def test_classic_renders_resources(self):
         path = self.write_csv(
             "Resource Name,Link 1,Link 2,Link 3\nGrafana,https://grafana.example\n"
         )
         with patch.object(dashboard, "DATA_FILE", path):
-            response = dashboard.app.test_client().get("/")
+            response = dashboard.app.test_client().get("/classic")
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Grafana", response.data)
         self.assertIn(b"https://grafana.example", response.data)
         self.assertNotIn(b"Link 2</a>", response.data)
+
+    def test_root_redirects_to_dashboard(self):
+        with dashboard.app.test_client() as client:
+            response = client.get("/", follow_redirects=False)
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/dashboard", response.headers["Location"])
 
 
 class DashboardViewTests(unittest.TestCase):
@@ -158,11 +164,13 @@ class DashboardViewTests(unittest.TestCase):
                 encoding="utf-8",
             )
             with patch.object(dashboard, "DATA_FILE", path):
-                response = dashboard.app.test_client().get("/")
+                response = dashboard.app.test_client().get("/classic")
 
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"<table", response.data)
         self.assertIn(b"Link 1</a>", response.data)
+        self.assertIn(b"Dashboard view", response.data)
+        self.assertIn(b'href="/dashboard"', response.data)
 
 
 if __name__ == "__main__":

@@ -7,6 +7,9 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
 </head>
 <body class="container mt-4">
+    <div class="d-flex justify-content-end mb-2">
+        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('dashboard') }}">Dashboard view</a>
+    </div>
     <h1 class="text-primary text-center">Simplified Home Lab Dashboard</h1>
     <p class="text-center"><small>(Link 1: Proxified Address, Link 2: FQDN Address, Link 3: Direct IP Address)</small></p>
 

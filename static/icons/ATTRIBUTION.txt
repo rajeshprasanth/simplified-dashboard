@@ -1,0 +1,5 @@
+Icons in this folder are from the Homarr Dashboard Icons project:
+https://github.com/homarr-labs/dashboard-icons
+
+The dashboard-icons project is licensed under the Apache License 2.0.
+See https://github.com/homarr-labs/dashboard-icons/blob/main/LICENSE for details.

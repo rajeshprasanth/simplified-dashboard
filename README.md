@@ -1,6 +1,5 @@
 # Simplified Home Lab Dashboard
 
-[![Docker Image CI](https://github.com/rajeshprasanth/simplified-dashboard/actions/workflows/docker-image.yml/badge.svg)](https://github.com/rajeshprasanth/simplified-dashboard/actions/workflows/docker-image.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
 A small Flask app that turns a CSV of service links into a personal home-lab start page. There is no database and no frontend build step: Bootstrap is bundled locally, and the page is rebuilt from `data.csv` on every request.
@@ -10,7 +9,7 @@ A small Flask app that turns a CSV of service links into a personal home-lab sta
 - **Two views from one data source** — a modern card dashboard and the original table view.
 - **Searchable and sortable** — filter services by name or URL; sort by name or number of links.
 - **Light/dark theme** — remembered in the browser; respects your system preference on first visit.
-- **Service icons** — optional URLs from [Homarr dashboard-icons](https://github.com/homarr-labs/dashboard-icons), with built-in icons as a fallback.
+- **Offline-ready icons** — ships the full Homarr dashboard-icons PNG set in `static/icons/` for local use, with built-in SVG fallback.
 - **Safe by default** — debug mode is off, the Docker image runs as a non-root user, and only `http://` / `https://` links are rendered.
 - **Flexible deployment** — run directly with Python, in a virtual environment, or with Docker Compose (local build or pre-built image).
 
@@ -19,9 +18,9 @@ A small Flask app that turns a CSV of service links into a personal home-lab sta
 | View | URL | Description |
 | --- | --- | --- |
 | Modern dashboard | `http://localhost:5000/dashboard` | Responsive service cards with icons, search, sorting, theme toggle and refresh. Press `/` to focus the search box. |
-| Classic table | `http://localhost:5000/` | The original compact table of resource names and links. |
+| Classic table | `http://localhost:5000/classic` | The original compact table of resource names and links. |
 
-Both views read the same `data.csv`. Changes to the file appear on the next page load — no restart required.
+`http://localhost:5000/` redirects to the modern dashboard. Both views read the same `data.csv`. Changes to the file appear on the next page load — no restart required.
 
 ## Quick start
 
@@ -37,7 +36,7 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Open [http://localhost:5000/dashboard](http://localhost:5000/dashboard) for the card view, or [http://localhost:5000/](http://localhost:5000/) for the classic table.
+Open [http://localhost:5000/dashboard](http://localhost:5000/dashboard) for the card view, or [http://localhost:5000/classic](http://localhost:5000/classic) for the classic table. (`/` also opens the dashboard.)
 
 ## Configuring `data.csv`
 
@@ -45,8 +44,8 @@ Place `data.csv` next to `app.py`. Columns are matched by header name, so their 
 
 ```csv
 Resource Name,Link 1,Link 2,Link 3,Icon URL
-Grafana,https://grafanaprod.internal.das,https://plpmon002.internal.das:600,https://10.0.0.90:600,https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@main/png/grafana.png
-Prometheus,https://prometheus.internal.das,https://plpmon003.internal.das:9090,https://10.0.0.91:9090,https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@main/png/prometheus.png
+Grafana,https://grafanaprod.internal.das,https://plpmon002.internal.das:600,https://10.0.0.90:600,grafana.png
+Prometheus,https://prometheus.internal.das,https://plpmon003.internal.das:9090,https://10.0.0.91:9090,prometheus.png
 ```
 
 | Column | Required | Purpose |
@@ -55,12 +54,14 @@ Prometheus,https://prometheus.internal.das,https://plpmon003.internal.das:9090,h
 | `Link 1` | No | Usually the proxified address. |
 | `Link 2` | No | Usually the FQDN address. |
 | `Link 3` | No | Usually the direct IP address. |
-| `Icon URL` | No | Image URL for the modern dashboard. |
+| `Icon URL` | No | Icon for the modern dashboard. |
 
 Notes:
 
 - The `Icon URL` column is optional. Older four-column files work unchanged.
-- Any `http://` or `https://` image URL works; Homarr CDN links are a convenient source. If an icon is missing or fails to load, the built-in SVG icon is shown instead.
+- For offline use, put image files in `static/icons/` and set the value to the filename (for example `grafana.png`) or to `/static/icons/grafana.png`. This repo ships the full [Homarr dashboard-icons](https://github.com/homarr-labs/dashboard-icons) PNG set in `static/icons/`, so most common service icons are already available.
+- To add another icon, copy a `png/svg/webp/jpg/jpeg/gif` file into `static/icons/` and reference its filename in `data.csv`.
+- `http://` and `https://` icon URLs are also supported. If an icon is missing or fails to load, the built-in SVG icon is shown instead.
 - Blank lines and rows without a resource name are skipped. Missing links simply are not rendered.
 - For safety, links and icons using other URL schemes (for example `javascript:`) are ignored.
 - The classic table view does not display icons.
@@ -129,15 +130,13 @@ docker compose -f docker-compose.local.yml restart
 docker compose -f docker-compose.local.yml down
 ```
 
-## Tests and CI
+## Tests
 
 Run the test suite locally:
 
 ```bash
 python -m unittest discover -s tests -v
 ```
-
-The GitHub Actions workflow in [`.github/workflows/docker-image.yml`](.github/workflows/docker-image.yml) runs these tests and then builds and pushes `rajeshprasanth/simplified-dashboard:latest` on every push to `main`.
 
 ## Project layout
 
@@ -155,9 +154,9 @@ simplified-dashboard/
 │   └── index.html                 # Classic table view
 ├── static/
 │   ├── css/                       # Bootstrap + dashboard styles
-│   └── js/                        # Bootstrap + dashboard interactions
-├── tests/test_app.py              # Unit and view tests
-└── .github/workflows/             # Docker Image CI
+│   ├── js/                        # Bootstrap + dashboard interactions
+│   └── icons/                     # Local icon files (Homarr PNG set + attribution)
+└── tests/test_app.py              # Unit and view tests
 ```
 
 ## Troubleshooting
